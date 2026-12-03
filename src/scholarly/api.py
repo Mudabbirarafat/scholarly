@@ -187,6 +187,10 @@ def create_app(*, database_url: str | None = None, eager: bool = False) -> FastA
         k: int = Query(10, ge=1, le=MAX_K),
         retriever: str = Query("both", pattern="^(both|dense|lexical)$"),
     ) -> dict:
+        q = q.strip()
+        if len(q) < 2:
+            raise HTTPException(status_code=422, detail="query needs at least two characters")
+
         who = request.client.host if request.client else "unknown"
         if not limiter.allow(who):
             raise HTTPException(status_code=429, detail="too many requests; 30 a minute")

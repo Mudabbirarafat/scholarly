@@ -142,6 +142,8 @@ def test_ready_means_the_encoder_is_loaded_too(url, monkeypatch):
     "params",
     [
         {"q": "a"},  # too short to mean anything
+        {"q": "   "},
+        {"q": " a "},
         {"q": "transformer", "k": 0},
         {"q": "transformer", "k": 500},  # a whole-corpus dump is not a search
         {"q": "transformer", "retriever": "magic"},
