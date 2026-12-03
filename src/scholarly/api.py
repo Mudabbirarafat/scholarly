@@ -63,7 +63,7 @@ class Warmup:
 
 
 class Limiter:
-    """A small fixed-window limiter, per client address.
+    """A small sliding-window limiter, per client address.
 
     Not a substitute for a real one at the edge. It exists because a public
     endpoint that runs a 150 ms matrix multiply per call should not be a free
@@ -74,23 +74,27 @@ class Limiter:
     def __init__(self, per_minute: int) -> None:
         self.per_minute = per_minute
         self._hits: dict[str, deque[float]] = {}
+        self._next_sweep = 0.0
         self._lock = threading.Lock()
 
     def allow(self, who: str) -> bool:
         if self.per_minute <= 0:
             return True
-        now = time.time()
         with self._lock:
+            now = time.monotonic()
+            cutoff = now - 60
+            if now >= self._next_sweep:
+                self._hits = {
+                    client: hits for client, hits in self._hits.items() if hits[-1] > cutoff
+                }
+                self._next_sweep = now + 60
+
             seen = self._hits.setdefault(who, deque())
-            while seen and now - seen[0] > 60:
+            while seen and seen[0] <= cutoff:
                 seen.popleft()
             if len(seen) >= self.per_minute:
                 return False
             seen.append(now)
-            # Addresses that stopped calling should not accumulate for ever.
-            if len(self._hits) > 4096:
-                for key in [k for k, v in self._hits.items() if not v]:
-                    del self._hits[key]
             return True
 
 

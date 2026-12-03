@@ -163,6 +163,20 @@ def test_the_rate_limit_bites(url, monkeypatch):
     assert codes == [200, 200, 200, 429, 429]
 
 
+def test_rate_limiter_drops_idle_clients(monkeypatch):
+    now = 100.0
+    monkeypatch.setattr(api.time, "monotonic", lambda: now)
+    limiter = api.Limiter(1)
+    assert limiter.allow("idle")
+    now += 20
+    assert limiter.allow("active")
+
+    now += 40
+    assert not limiter.allow("active")
+    assert "idle" not in limiter._hits
+    assert limiter.allow("idle")
+
+
 def test_quality_says_it_has_none_rather_than_returning_an_empty_object(url):
     with TestClient(api.create_app(database_url=url, eager=True)) as client:
         response = client.get("/api/quality")
