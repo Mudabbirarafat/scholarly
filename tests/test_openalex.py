@@ -27,6 +27,9 @@ def test_something_that_is_not_a_work_id_is_dropped():
     assert short_id("") is None
     assert short_id("https://doi.org/10.48550/arXiv.1706.03762") is None
     assert short_id("A5023888391") is None  # an author, not a work
+    assert short_id("not-W123") is None
+    assert short_id("https://example.com/W123") is None
+    assert short_id("https://openalex.org/other/W123") is None
 
 
 def test_documents_and_their_references_end_up_in_the_same_spelling():

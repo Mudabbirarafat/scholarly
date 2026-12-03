@@ -41,7 +41,7 @@ CS_FIELD = "fields/17"
 # between a workflow that finishes and one that times out.
 SELECT = "id,doi,title,publication_year,abstract_inverted_index,referenced_works"
 
-_ID = re.compile(r"(W\d+)\s*$", re.IGNORECASE)
+_ID = re.compile(r"(?:https?://openalex\.org/)?(W[0-9]+)", re.IGNORECASE)
 
 
 class Work(BaseModel):
@@ -75,7 +75,7 @@ def short_id(value: str | None) -> str | None:
     """
     if not isinstance(value, str):
         return None
-    found = _ID.search(value.strip())
+    found = _ID.fullmatch(value.strip())
     return found.group(1).upper() if found else None
 
 
