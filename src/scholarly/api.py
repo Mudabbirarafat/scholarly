@@ -197,7 +197,10 @@ def create_app(*, database_url: str | None = None, eager: bool = False) -> FastA
 
         who = request.client.host if request.client else "unknown"
         if not limiter.allow(who):
-            raise HTTPException(status_code=429, detail="too many requests; 30 a minute")
+            raise HTTPException(
+                status_code=429,
+                detail=f"too many requests; limit is {limiter.per_minute} per minute",
+            )
 
         if retriever in ("both", "dense") and not warmup.ready:
             if warmup.error:

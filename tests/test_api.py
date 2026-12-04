@@ -159,8 +159,9 @@ def test_the_rate_limit_bites(url, monkeypatch):
     monkeypatch.setattr(api, "RATE_LIMIT", 3)
     with TestClient(api.create_app(database_url=url, eager=True)) as client:
         ask = {"q": "transformer", "retriever": "lexical"}
-        codes = [client.get("/api/search", params=ask).status_code for _ in range(5)]
-    assert codes == [200, 200, 200, 429, 429]
+        responses = [client.get("/api/search", params=ask) for _ in range(5)]
+    assert [response.status_code for response in responses] == [200, 200, 200, 429, 429]
+    assert responses[-1].json()["detail"] == "too many requests; limit is 3 per minute"
 
 
 def test_rate_limiter_drops_idle_clients(monkeypatch):
