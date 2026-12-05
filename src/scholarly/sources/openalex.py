@@ -91,10 +91,10 @@ def reconstruct_abstract(inverted: dict[str, list[int]] | None) -> str | None:
 
     positioned: list[tuple[int, str]] = []
     for token, positions in inverted.items():
-        if not isinstance(positions, list):
+        if not isinstance(token, str) or not isinstance(positions, list):
             continue
         for position in positions:
-            if isinstance(position, int):
+            if type(position) is int and position >= 0:
                 positioned.append((position, token))
 
     if not positioned:

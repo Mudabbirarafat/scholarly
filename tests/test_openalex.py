@@ -79,6 +79,12 @@ def test_a_malformed_position_list_does_not_lose_the_rest():
     assert reconstruct_abstract(inverted) == "good also"
 
 
+def test_invalid_abstract_positions_and_tokens_are_ignored():
+    inverted = {"first": [0], "second": [1], "invalid": [-1, True], 42: [2]}
+    assert reconstruct_abstract(inverted) == "first second"
+    assert reconstruct_abstract({"invalid": [-1, False]}) is None
+
+
 def test_a_whole_record_is_projected():
     work = parse_work(
         {
