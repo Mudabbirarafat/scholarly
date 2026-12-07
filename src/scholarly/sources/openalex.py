@@ -107,7 +107,10 @@ def reconstruct_abstract(inverted: dict[str, list[int]] | None) -> str | None:
 
 def parse_work(document: dict) -> Work:
     """Project one API record. Raises ValidationError if it is unusable."""
-    references = [short_id(ref) for ref in document.get("referenced_works") or []]
+    raw_references = document.get("referenced_works")
+    if not isinstance(raw_references, list):
+        raw_references = []
+    references = [short_id(ref) for ref in raw_references]
     return Work(
         id=short_id(document.get("id")) or "",
         title=document.get("title") or "",

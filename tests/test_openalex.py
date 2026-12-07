@@ -103,6 +103,11 @@ def test_a_whole_record_is_projected():
     assert work.referenced_works == ["W1632114991"]
 
 
+def test_a_malformed_citation_list_does_not_discard_the_work():
+    work = parse_work({"id": "W123", "title": "Example", "referenced_works": 42})
+    assert work.referenced_works == []
+
+
 def test_a_record_with_no_abstract_is_still_a_record():
     """Searchable needs an abstract; being a valid row does not."""
     work = parse_work({"id": "https://openalex.org/W1", "title": "A paper"})
