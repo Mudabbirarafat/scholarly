@@ -16,6 +16,7 @@ Three behaviours, all of which exist because of how real APIs fail:
 """
 
 import asyncio
+import math
 import random
 from dataclasses import dataclass
 from typing import Any
@@ -118,6 +119,7 @@ class RateLimitedClient:
         if not value:
             return None
         try:
-            return max(0.0, float(value))
+            delay = float(value)
         except ValueError:
             return None
+        return delay if math.isfinite(delay) and delay >= 0 else None
