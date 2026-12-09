@@ -6,7 +6,7 @@ def test_invalid_items_do_not_discard_valid_citations():
         {
             "id": "W123",
             "title": "Example",
-            "referenced_works": [None, "https://openalex.org/W456", 789, "w999"],
+            "referenced_works": [None, "https://openalex.org/W456", 789, "w999", "w456"],
         }
     )
 

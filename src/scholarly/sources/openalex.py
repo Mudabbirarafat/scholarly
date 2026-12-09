@@ -117,7 +117,7 @@ def parse_work(document: dict) -> Work:
         year=document.get("publication_year"),
         doi=document.get("doi"),
         abstract=reconstruct_abstract(document.get("abstract_inverted_index")),
-        referenced_works=[ref for ref in references if ref],
+        referenced_works=list(dict.fromkeys(ref for ref in references if ref)),
     )
 
 
