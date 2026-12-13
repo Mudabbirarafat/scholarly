@@ -110,14 +110,15 @@ def parse_work(document: dict) -> Work:
     raw_references = document.get("referenced_works")
     if not isinstance(raw_references, list):
         raw_references = []
+    work_id = short_id(document.get("id"))
     references = [short_id(ref) for ref in raw_references]
     return Work(
-        id=short_id(document.get("id")) or "",
+        id=work_id or "",
         title=document.get("title") or "",
         year=document.get("publication_year"),
         doi=document.get("doi"),
         abstract=reconstruct_abstract(document.get("abstract_inverted_index")),
-        referenced_works=list(dict.fromkeys(ref for ref in references if ref)),
+        referenced_works=list(dict.fromkeys(ref for ref in references if ref and ref != work_id)),
     )
 
 
